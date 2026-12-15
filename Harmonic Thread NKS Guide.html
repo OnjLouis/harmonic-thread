@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harmonic Thread NKS Guide</title>
+</head>
+<body>
+<main>
+  <h1>Harmonic Thread NKS Guide</h1>
+  <p>Version 0.7.0 includes 128 Factory presets, 128 General MIDI voices, and eight General MIDI kits. All 264 presets include an audio preview. This OnjMusic pack uses the Harmonic Thread VST3.</p>
+  <p><a href="https://github.com/OnjLouis/harmonic-thread">Harmonic Thread product page and plug-in downloads</a></p>
+
+  <h2>Install the presets</h2>
+  <ol>
+    <li>Install Harmonic Thread VST3 version 0.7.0 or later and let Komplete Kontrol scan it. In Logic, use the Komplete Kontrol instrument when working with these presets.</li>
+    <li>Merge the supplied <code>User Content</code> folder with your Native Instruments user content. You can also add the supplied <code>User Content</code> folder under Preferences, Library, User. Keep the <code>.previews</code> folders beside their presets.</li>
+    <li>Rescan the User library in Komplete Kontrol. Select the Harmonic Thread product and choose Factory or General MIDI.</li>
+  </ol>
+  <p>On most installations the default folder is <code>Documents/Native Instruments/User Content</code>. If you already have this pack in a custom location, update that same copy.</p>
+
+  <h2>Pitched presets</h2>
+  <p>Controls are listed in physical knob order, from left to right. Empty slots are left unmapped.</p>
+  <ol>
+    <li><strong>Performance.</strong> Output level, Instrument mode, Attack, Decay rate, Release, Velocity response, Low-pass cutoff, Filter resonance.</li>
+    <li><strong>Voicing and Colour.</strong> Voicing, Voicing amount, Air and noise, Velocity colour, Filter key tracking.</li>
+    <li><strong>Harmonics.</strong> Second harmonic, Third harmonic, Fifth harmonic, Sub octave, Fifth detune, Phase depth, Phase decay rate, Harmonic decay rate.</li>
+    <li><strong>Motion and Effects.</strong> Vibrato rate, Vibrato depth, Pitch bend range, Stereo spread, Reverb send, Chorus send.</li>
+    <li><strong>MIDI Routing.</strong> General MIDI, Mod wheel destination, Mod wheel amount, Mod wheel target, CC11 destination, Aftertouch destination.</li>
+    <li><strong>Drum Balance.</strong> Kick level, Snare level, Hat level, Tom level, Cymbal level, Percussion level, Kick tune, Tom tuning.</li>
+    <li><strong>Drum Tails.</strong> Drum decay, Open hat decay, Cymbal decay.</li>
+  </ol>
+
+  <h2>Drum presets</h2>
+  <p>The same controls are in this page order. Drum Balance, Drum Tails, Performance, Motion and Effects, MIDI Routing, Voicing and Colour, Harmonics.</p>
+  <p>The kits use the General MIDI note layout. Try MIDI notes 36 for kick, 38 for snare, 42 for closed hat, 46 for open hat, and 49 for crash.</p>
+
+  <h2>Select sounds from a sequencer</h2>
+  <p>When you want a sequencer to choose the sound, send CC0 with value 64 and CC32 with value 0, then Program Change on the same MIDI channel. In QWS that is bank 8192, programs 1–128. Use bank 0 for General MIDI. Your host must pass Bank Select and Program Change through to the plug-in.</p>
+  <p><a href="https://github.com/OnjLouis/harmonic-thread/blob/main/FACTORY-PROGRAMS.md">Factory program numbers and names</a></p>
+</main>
+</body>
+</html>
