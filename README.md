@@ -13,11 +13,21 @@ On Windows, put the complete VST3 bundle in `C:\Program Files\Common Files\VST3`
 
 The plug-in works offline and synthesizes all sounds locally. It needs no sample library, account, or companion process.
 
+## Ableton Move and Schwung
+
+In Schwung Manager, open **Modules**, choose **Install Custom Module**, and paste the repository URL below.
+
+```text
+https://github.com/OnjLouis/harmonic-thread
+```
+
+You can also upload `harmonic-thread-module.tar.gz` from the [Schwung release](https://github.com/OnjLouis/harmonic-thread/releases/tag/schwung-v0.7.0). Choose **Harmonic Thread** as a sound generator in a Schwung Signal Chain slot. All 128 Factory sounds, 128 GM instruments and eight GM kits are included. [Move controls and setup](Schwung/README.md)
+
 ## Playing and editing
 
 Choose a preset in the plug-in or use the OnjMusic NKS pack with the VST3. Tab and Shift+Tab move between controls. Arrow keys change a focused choice or value. Press Enter on a numeric control to type its value, or F1 to read help for the focused control. Alt+Page Up or Alt+Page Down changes control page on Windows. Use Option with those keys on macOS.
 
-The same built-in presets are available in every format. Open preset and Save preset read and write portable `.htpreset` files for sharing settings and custom kits across builds.
+The same built-in presets are available in every format. In the desktop plug-ins, Open preset and Save preset read and write portable `.htpreset` files for sharing settings and custom kits. On Move, the Set saves instrument edits, and Schwung’s My Presets menu can save reusable sounds.
 
 ## MIDI banks and program numbers
 

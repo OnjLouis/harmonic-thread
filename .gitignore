@@ -4,3 +4,5 @@
 CMakeUserPresets.json
 /.vs/
 .DS_Store
+/Schwung/TestModule.cpp
+/Schwung/TestUi.mjs

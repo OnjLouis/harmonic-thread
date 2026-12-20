@@ -21,3 +21,7 @@ ctest --test-dir build -C Release --output-on-failure
 On Windows, run the commands in a Visual Studio x64 developer shell. Add `-DHARMONIC_THREAD_VST2_HEADERS=../vst2sdk/include -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` to configure the legacy DLL as in the release. On macOS, add `-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0` to match the packaged architecture and deployment target. You can use `Unix Makefiles` in place of Ninja on macOS.
 
 CMake builds VST3 by default, and AU on macOS. Providing the optional dependency paths adds CLAP and the Windows legacy DLL. The plug-ins are under `build/HarmonicThread_artefacts/Release` and the legacy DLL is under `build/VST2` with a single-configuration generator.
+
+## Schwung on Ableton Move
+
+The Schwung build uses the same JUCE revision and the [Schwung v2 ABI header](https://github.com/charlesvestal/schwung/blob/5271768839ae375aed42c6c7971e5c8e75916aa1/src/host/plugin_api_v1.h). The release was built with Zig 0.15.2 for ARM64 Linux with glibc 2.34. The Schwung corresponding-source archive includes JUCE and the header as sibling directories. [Schwung build and install instructions](Schwung/README.md)

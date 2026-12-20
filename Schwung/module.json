@@ -1,0 +1,35 @@
+{
+  "id": "harmonic-thread",
+  "name": "Harmonic Thread",
+  "abbrev": "HT",
+  "version": "0.7.0",
+  "description": "Additive and phase-modulated synthesizer with 128 Factory sounds, 128 General MIDI instruments and eight kits.",
+  "author": "OnjMusic",
+  "license": "AGPL-3.0-only",
+  "ui": "ui.js",
+  "ui_chain": "ui.js",
+  "dsp": "dsp.so",
+  "api_version": 2,
+  "capabilities": {
+    "component_type": "sound_generator",
+    "chainable": true,
+    "audio_out": true,
+    "audio_in": false,
+    "midi_in": true,
+    "midi_out": false,
+    "midi_channels": 16,
+    "aftertouch": true,
+    "requires_continuous_processing": true,
+    "default_forward_channel": -2,
+    "chain_params": [
+      { "key": "output", "name": "Output level", "type": "float", "min": -60, "max": 0, "step": 0.01, "default": -21.22 },
+      { "key": "attack", "name": "Attack", "type": "float", "min": 0.1, "max": 800, "step": 0.01, "default": 6.67 },
+      { "key": "decay", "name": "Decay rate", "type": "float", "min": 0, "max": 20, "step": 0.1, "default": 4.7 },
+      { "key": "release", "name": "Release", "type": "float", "min": 1, "max": 2000, "step": 0.01, "default": 33.33 },
+      { "key": "cutoff", "name": "Low-pass cutoff", "type": "int", "min": 40, "max": 20000, "step": 1, "default": 20000 },
+      { "key": "resonance", "name": "Filter resonance", "type": "int", "min": 0, "max": 100, "step": 1, "default": 0 },
+      { "key": "reverbSend", "name": "Reverb send", "type": "int", "min": 0, "max": 100, "step": 1, "default": 0 },
+      { "key": "chorusSend", "name": "Chorus send", "type": "int", "min": 0, "max": 100, "step": 1, "default": 0 }
+    ]
+  }
+}

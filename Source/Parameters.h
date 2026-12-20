@@ -164,10 +164,8 @@ inline std::optional<DrumKit> parseKit(const juce::var& data) {
 
 using GmSelection = std::array<int, 16>;
 
-inline std::optional<Settings> parsePortablePreset(const juce::String& data, DrumKit* kit = nullptr,
-                                                   GmSelection* parts = nullptr) {
-    juce::var document;
-    if (juce::JSON::parse(data, document).failed()) return {};
+inline std::optional<Settings> parsePortablePresetDocument(const juce::var& document, DrumKit* kit,
+                                                           GmSelection* parts) {
     auto* root = document.getDynamicObject();
     if (root == nullptr || root->getProperty("format").toString() != "Harmonic Thread"
         || root->getProperty("version") != juce::var(1)) return {};
@@ -209,8 +207,14 @@ inline std::optional<Settings> parsePortablePreset(const juce::String& data, Dru
     return values;
 }
 
-inline juce::String writePortablePreset(const Settings& values, const DrumKit* kit = nullptr,
-                                         const GmSelection* parts = nullptr) {
+inline std::optional<Settings> parsePortablePreset(const juce::String& data, DrumKit* kit = nullptr,
+                                                   GmSelection* parts = nullptr) {
+    juce::var document;
+    if (juce::JSON::parse(data, document).failed()) return {};
+    return parsePortablePresetDocument(document, kit, parts);
+}
+
+inline juce::var portablePresetDocument(const Settings& values, const DrumKit* kit, const GmSelection* parts) {
     auto root = std::make_unique<juce::DynamicObject>();
     root->setProperty("format", "Harmonic Thread");
     root->setProperty("version", 1);
@@ -226,6 +230,11 @@ inline juce::String writePortablePreset(const Settings& values, const DrumKit* k
         for (const auto number : *parts) list.add(number);
         root->setProperty("gmPrograms", juce::var(list));
     }
-    return juce::JSON::toString(juce::var(root.release())) + "\n";
+    return juce::var(root.release());
+}
+
+inline juce::String writePortablePreset(const Settings& values, const DrumKit* kit = nullptr,
+                                         const GmSelection* parts = nullptr) {
+    return juce::JSON::toString(portablePresetDocument(values, kit, parts)) + "\n";
 }
 }

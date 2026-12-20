@@ -1,0 +1,23 @@
+{
+  "title": "Harmonic Thread",
+  "children": [
+    { "title": "Play and browse", "lines": [
+      "Jog changes presets within Factory, General MIDI or GM kits.",
+      "Click or press Menu to browse banks and open control pages.",
+      "Shift and jog changes the active knob page. Touch a knob to hear its value.",
+      "Choose a chromatic layout and the appropriate octave to play kit notes 35 through 81."
+    ] },
+    { "title": "Edit a sound", "lines": [
+      "Turn any of the eight knobs on a control page. Hold Shift for fine changes.",
+      "In a menu, jog to a control and click to edit. Click again to finish.",
+      "Hold Shift and click a control for help. Menu goes up one level. Back returns to Schwung.",
+      "The Drum pads menu assigns a sound or silence to any MIDI note and edits tuning, decay, colour, level, pan and choke.",
+      "Your Set saves the selected preset and edits."
+    ] },
+    { "title": "MIDI", "lines": [
+      "Use General MIDI in the MIDI parts menu to play up to 16 parts. Set the slot to receive all channels and to preserve the incoming channel.",
+      "Bank 0 plays GM, with drums on channel 10. Bank 8192 selects Factory sounds. Send Program Change to commit the selection.",
+      "The instrument responds to sustain, pitch bend, modulation, expression, aftertouch and effect sends."
+    ] }
+  ]
+}
