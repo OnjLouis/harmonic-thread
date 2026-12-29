@@ -53,9 +53,9 @@ String controlText(size_t index, float value) {
         + " " + (unit == "%" ? "percent" : unit == "/s" ? "per second" : unit);
 }
 
-String partText(int channel, int selection) {
+String partText(bool rhythm, int selection) {
     if (isFactoryPart(selection)) return "Factory, " + String(factoryProgram(selection - midiProgramCount).name);
-    if (channel == drumChannel) return "GM kit, " + String(gmKits[gmKitIndex(selection)].program.name);
+    if (rhythm) return "GM kit, " + String(gmKits[gmKitIndex(selection)].program.name);
     return "GM, " + String(gmPrograms[static_cast<size_t>(selection)].name);
 }
 
@@ -85,6 +85,7 @@ struct Instance {
     void select(int index) {
         if (!juce::isPositiveAndBelow(index, static_cast<int>(hostProgramCount))) return;
         apply(hostProgram(static_cast<size_t>(index)).values);
+        engine.setRhythmMask(Engine::defaultRhythm);
         engine.replaceKit(hostProgramKit(static_cast<size_t>(index)));
         preset = index;
     }
@@ -103,6 +104,8 @@ struct Instance {
         preset = index.isInt() && juce::isPositiveAndBelow(static_cast<int>(index), static_cast<int>(hostProgramCount))
             ? static_cast<int>(index) : 0;
         engine.reset();
+        const auto mask = document.getProperty("rhythmParts", static_cast<int>(Engine::defaultRhythm));
+        engine.setRhythmMask(mask.isInt() ? static_cast<unsigned>(static_cast<int>(mask)) : Engine::defaultRhythm);
     }
 
     String capture() const {
@@ -111,6 +114,7 @@ struct Instance {
         for (size_t ch = 0; ch < parts.size(); ++ch) parts[ch] = engine.getGmProgram(ch);
         auto document = portablePresetDocument(engine.readSettings(), &kit, &parts);
         document.getDynamicObject()->setProperty("preset", preset);
+        document.getDynamicObject()->setProperty("rhythmParts", static_cast<int>(engine.rhythmMask()));
         return juce::JSON::toString(document, true);
     }
 
@@ -254,7 +258,7 @@ int getParam(void* context, const char* rawKey, char* output, int length) {
         const auto channel = integer(key.substr(5));
         if (!juce::isPositiveAndBelow(channel, 16)) return -1;
         const int selection = instance.engine.getGmProgram(channel);
-        return write(output, length, formatted ? partText(channel, selection) : String(selection));
+        return write(output, length, formatted ? partText(instance.engine.isRhythm(channel), selection) : String(selection));
     }
     if (key.substr(0, 4) == "pad:") {
         const auto address = parsePad(key.substr(4));
@@ -277,7 +281,11 @@ int getParam(void* context, const char* rawKey, char* output, int length) {
 }
 
 void receiveMidi(void* context, const uint8_t* bytes, int length, int source) {
-    if (length < 2 || (length > 3 && length != 6)) return;
+    if (bytes == nullptr || length < 2) return;
+    // Only complete, bounded system messages fit the preallocated event buffer.
+    if (bytes[0] == 0xf0) {
+        if (length > 16 || bytes[length - 1] != 0xf7) return;
+    } else if (length > 3) return;
     // Internal capacitive messages share note numbers 0–7 with real notes on external MIDI.
     const int status = bytes[0] & 0xf0;
     if (source == MOVE_MIDI_SOURCE_INTERNAL && (status == 0x80 || status == 0x90) && bytes[1] < 8) return;

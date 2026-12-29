@@ -11,6 +11,7 @@ In Schwung Manager, use **Modules**, then upload `harmonic-thread-module.tar.gz`
 - In a menu, Jog moves focus. Click opens a menu or enters editing. Jog changes the value while editing. Click again or press Menu to finish. Shift and click speaks help for the selected item.
 - In **Drum pads**, assign a percussion sound to any MIDI note and edit its tuning, decay, colour, level, pan and choke group. In **MIDI parts**, turn on General MIDI and choose an instrument for any of the 16 channels.
 - Bank Select followed by Program Change on the same MIDI channel selects a sound. Bank 0 plays General MIDI, including kits on channel 10. Bank 8192 selects Factory sounds. In the Signal Chain slot, set **Receive Channel** to **All** and preserve incoming MIDI channels if you need multiple parts.
+- Complete GS rhythm assignments and XG Part Mode messages can select multiple drum parts when the host forwards SysEx. The MIDI parts menu follows the assignment.
 - Save the Set to retain knob settings, MIDI part selections and drum-pad edits. On Schwung versions that offer the native **My Presets** menu, you can also save reusable sounds there.
 
 ## Build

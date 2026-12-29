@@ -17,6 +17,12 @@ The plug-in works offline and synthesizes all sounds locally. It needs no sample
 
 In desktop plug-ins, GM, GM2, GS Reset and XG System On start with drums on channel 10. Roland GS Use for Rhythm Part and Yamaha XG Part Mode messages can switch any of the 16 channels between melody and drums. Each drum channel can use a different kit. A program change selects a sound on that channel and leaves the assignment in place. The host must pass SysEx through to the plug-in. These messages select Harmonic Thread sounds, without emulating a Roland or Yamaha sound set.
 
+## Signed desktop updates
+
+Keep the complete Update folder together. You need Python 3.9 or newer, with the Python launcher on Windows or OpenSSL on Mac. Quit hosts before confirming. Open **Update Harmonic Thread.cmd** on Windows or **Update Harmonic Thread.command** in Finder on Mac. The updater checks the signed manifest and package size and SHA-256. It replaces only installed formats and shows each rollback archive. To restore, quit the host, move the replacement aside and extract its previous.zip in the original folder.
+
+For a custom Windows VST2 path such as a foobar2000 instrument folder, keep the Update folder beside the DLL. Alternatively pass **--directory** and the quoted folder path once per custom folder. Use **--check** to verify the available release without changing anything. System-wide folders may require administrator rights. The NKS bank and Schwung module are separate.
+
 ## Ableton Move and Schwung
 
 In Schwung Manager, open **Modules**, choose **Install Custom Module**, and paste the repository URL below.
@@ -25,7 +31,7 @@ In Schwung Manager, open **Modules**, choose **Install Custom Module**, and past
 https://github.com/OnjLouis/harmonic-thread
 ```
 
-You can also upload `harmonic-thread-module.tar.gz` from the [Schwung release](https://github.com/OnjLouis/harmonic-thread/releases/tag/schwung-v0.7.0). Choose **Harmonic Thread** as a sound generator in a Schwung Signal Chain slot. All 128 Factory sounds, 128 GM instruments and eight GM kits are included. [Move controls and setup](Schwung/README.md)
+You can also upload `harmonic-thread-module.tar.gz` from the [Schwung release](https://github.com/OnjLouis/harmonic-thread/releases/latest). Choose **Harmonic Thread** as a sound generator in a Schwung Signal Chain slot. All 128 Factory sounds, 128 GM instruments and eight GM kits are included. [Move controls and setup](Schwung/README.md)
 
 ## Playing and editing
 

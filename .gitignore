@@ -3,6 +3,7 @@
 /cmake-build-*/
 CMakeUserPresets.json
 /.vs/
+/Signing-Inventory.json
 .DS_Store
 /Schwung/TestModule.cpp
 /Schwung/TestUi.mjs
