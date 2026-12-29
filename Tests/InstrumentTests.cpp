@@ -249,6 +249,38 @@ void validateGm(juce::AudioProcessor& instrument) {
     require(renderPart(9, 36, {{0x43, 0x10, 0x4c, 0, 0, 0x7e, 0}, {0x43, 0x10, 0x4c, 8, 8, 7, 4}}) == kit,
             "XG rhythm assignment failed");
 
+    const auto xgPart = [&](int channel, int bank, int program, bool useSysEx, bool useGS = false) {
+        instrument.setCurrentProgram(0);
+        instrument.prepareToPlay(renderRate, frames);
+        MidiBuffer events;
+        const uint8 reset[] {0x43, 0x10, 0x4c, 0, 0, 0x7e, 0};
+        if (useGS) events.addEvent(MidiMessage::createSysExMessage(gs.data(), static_cast<int>(gs.size())), 0);
+        else events.addEvent(MidiMessage::createSysExMessage(reset, 7), 0);
+        if (useSysEx) {
+            const uint8 part[] {0x43, 0x10, 0x4c, 8, static_cast<uint8>(channel - 1), 3, static_cast<uint8>(program)};
+            events.addEvent(MidiMessage::createSysExMessage(part, 7), 0);
+        } else {
+            if (bank >= 0) {
+                events.addEvent(MidiMessage::controllerEvent(channel, 0, bank), 0);
+                events.addEvent(MidiMessage::controllerEvent(channel, 32, 0), 0);
+            }
+            events.addEvent(MidiMessage::programChange(channel, program), 0);
+        }
+        AudioBuffer<float> result(2, frames);
+        instrument.processBlock(result, events);
+        events.clear();
+        events.addEvent(MidiMessage::noteOn(channel, 36, static_cast<uint8>(110)), 0);
+        instrument.processBlock(result, events);
+        return hash(result);
+    };
+    const auto xgKit = xgPart(10, -1, 25, false);
+    require(xgPart(9, 127, 25, false) == xgKit, "XG drum bank did not select percussion on channel 9");
+    require(xgPart(9, 126, 25, false) == xgKit, "XG SFX drum bank did not select a kit");
+    require(xgPart(9, 127, 25, false, true) == xgPart(9, 0, 25, false, true), "GS bank 127 became drums");
+    require(xgPart(9, 0, 25, false) != xgKit, "XG normal bank stayed on drums");
+    require(xgPart(2, -1, 33, true) == xgPart(2, 0, 33, false), "XG part program ignored");
+    require(xgPart(2, -1, 33, true) != xgPart(2, -1, 0, false), "XG part remained on piano");
+
     instrument.setCurrentProgram(0);
     auto& target = parameter(instrument, "modDestination");
     target.setValueNotifyingHost(target.convertTo0to1(static_cast<float>(Destination::sub)));

@@ -26,6 +26,8 @@ public:
         partVolume.fill(100);
         partExpression.fill(127);
         partSends.fill({-1.f, -1.f});
+        xgMode = false;
+        xgBankDrums.fill(false);
         bankMsb.fill(-1);
         bankLsb.fill(-1);
         effects.reset();
@@ -144,6 +146,8 @@ private:
     std::array<bool, 16> pedal {};
     std::array<double, 16> bend {}, vibratoPhase {};
     std::array<int, 16> partVolume {}, partExpression {}, partPan {}, renderedPrograms {};
+    bool xgMode = false;
+    std::array<bool, 16> xgBankDrums {};
     std::array<int, 16> bankMsb {}, bankLsb {};
     std::array<SendLevels, 16> partSends {};
     Effects effects;
@@ -351,6 +355,14 @@ private:
             for (size_t part = 0; part < gmSelections.size(); ++part) refreshPart(part, rates);
         }
         if (!playingGm) return;
+        // In GS these high banks are melodic MT-32/CM-64 sounds.
+        if (xgMode && !factory) {
+            const bool drums = msb == 126 || msb == 127;
+            if (drums || xgBankDrums[channel]) {
+                setRhythm(channel, drums, rates);
+                xgBankDrums[channel] = drums;
+            }
+        }
         if (factory != isFactoryPart(getGmProgram(channel)))
             gmOverrides[channel].fill(std::numeric_limits<float>::quiet_NaN());
         setGmProgram(channel, factory ? midiProgramCount + number : number);
@@ -388,8 +400,19 @@ private:
                 }
                 if (data[6] != 0 || data[7] != 0x7f || data[8] != 0) return;
             } else if (bytes == 9 && data[1] == 0x43 && (data[2] & 0xf0) == 0x10 && data[3] == 0x4c) {
-                if (data[4] == 8 && data[5] < 16 && data[6] == 7 && data[7] <= 5) {
-                    setRhythm(data[5], data[7] != 0, rates);
+                if (data[4] == 8 && data[5] < 16) {
+                    const auto part = data[5];
+                    switch (data[6]) {
+                        case 1: xgMode = true; bankMsb[part] = data[7]; break;
+                        case 2: bankLsb[part] = data[7]; break;
+                        case 3: selectMidiProgram(part, data[7], rates); break;
+                        case 7:
+                            if (data[7] > 5) return;
+                            xgBankDrums[part] = false;
+                            bankMsb[part] = -1;
+                            setRhythm(part, data[7] != 0, rates);
+                            break;
+                    }
                     return;
                 }
                 if (data[4] != 0 || data[5] != 0 || data[6] != 0x7e || data[7] != 0) return;
@@ -397,6 +420,7 @@ private:
                 enabled = data[4] != 2;
             } else return;
             reset();
+            xgMode = data[1] == 0x43;
             rhythmParts.store(defaultRhythm);
             playingGm = enabled;
             rates.s[gmMode] = enabled ? 1.f : 0.f;

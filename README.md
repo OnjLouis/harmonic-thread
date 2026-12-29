@@ -15,7 +15,7 @@ The plug-in works offline and synthesizes all sounds locally. It needs no sample
 
 ## MIDI drum parts
 
-In desktop plug-ins, GM, GM2, GS Reset and XG System On start with drums on channel 10. Roland GS Use for Rhythm Part and Yamaha XG Part Mode messages can switch any of the 16 channels between melody and drums. Each drum channel can use a different kit. A program change selects a sound on that channel and leaves the assignment in place. The host must pass SysEx through to the plug-in. These messages select Harmonic Thread sounds, without emulating a Roland or Yamaha sound set.
+In desktop plug-ins, GM, GM2, GS Reset and XG System On start with drums on channel 10. Roland GS Use for Rhythm Part and Yamaha XG Part Mode messages can switch any of the 16 channels between melody and drums. After XG System On, selecting bank MSB 127 or 126 followed by a program change requests a drum kit. Returning that part to bank 0 and sending a program change restores melody. XG single-part bank and program messages also select the corresponding GM sound. Yamaha-specific variations and effects are approximated or ignored. Each drum channel can use a different kit. A program change selects a sound on that channel and leaves the assignment in place. The host must pass SysEx through to the plug-in. These messages select Harmonic Thread sounds, without emulating a Roland or Yamaha sound set.
 
 ## Signed desktop updates
 

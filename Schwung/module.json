@@ -2,7 +2,7 @@
   "id": "harmonic-thread",
   "name": "Harmonic Thread",
   "abbrev": "HT",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Additive and phase-modulated synthesizer with 128 Factory sounds, 128 General MIDI instruments and eight kits.",
   "author": "OnjMusic",
   "license": "AGPL-3.0-only",
