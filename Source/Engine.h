@@ -90,6 +90,11 @@ public:
         kitRevision.fetch_add(1, std::memory_order_release);
     }
 
+    static constexpr unsigned defaultRhythm = 1u << drumChannel;
+    unsigned rhythmMask() const noexcept { return rhythmParts.load(); }
+    void setRhythmMask(unsigned mask) noexcept { rhythmParts.store(mask & 0xffffu); }
+    bool isRhythm(size_t ch) const noexcept { return (rhythmMask() & (1u << ch)) != 0; }
+
     int getGmProgram(size_t channel) const { return gmSelections[channel].load(); }
     void setGmProgram(size_t channel, int program) {
         gmSelections[channel].store(std::clamp(program, 0, 2 * midiProgramCount - 1));
@@ -144,6 +149,7 @@ private:
     Effects effects;
     std::array<int, 16> rpnMsb {}, rpnLsb {}, rpnBend {};
     std::array<Settings, 16> gmOverrides {};
+    std::atomic<unsigned> rhythmParts {defaultRhythm};
     std::array<std::atomic<int>, 16> gmSelections {};
     std::array<Rates, 16> partRates;
     std::array<std::atomic<float>*, controlCount> controls {};
@@ -174,16 +180,17 @@ private:
 
     void refreshPart(size_t ch, const Rates& master) noexcept {
         const int number = getGmProgram(ch);
-        if (renderedPrograms[ch] != number) {
+        const auto key = isRhythm(ch) ? number + 2 * midiProgramCount : number;
+        if (renderedPrograms[ch] != key) {
             for (auto& voice : voices)
                 if (voice.channel == static_cast<int>(ch)) voice.active = false;
             for (auto& voice : drumVoices)
                 if (voice.channel == static_cast<int>(ch)) voice.active = false;
-            renderedPrograms[ch] = number;
+            renderedPrograms[ch] = key;
         }
         const bool factory = isFactoryPart(number);
         auto settings = factory ? factoryProgram(static_cast<size_t>(number - midiProgramCount)).values
-            : ch == drumChannel ? gmKits[gmKitIndex(number)].program.values : gmPrograms[static_cast<size_t>(number)].values;
+            : isRhythm(ch) ? gmKits[gmKitIndex(number)].program.values : gmPrograms[static_cast<size_t>(number)].values;
         for (size_t i = 0; i < settings.size(); ++i) {
             const auto value = gmOverrides[ch][i];
             if (!std::isfinite(value)) continue;
@@ -350,11 +357,47 @@ private:
         refreshPart(channel, rates);
     }
 
+    void setRhythm(size_t ch, bool enabled, Rates& rates) noexcept {
+        if (!playingGm) {
+            playingGm = true;
+            rates.s[gmMode] = 1.f;
+            rememberMidiValue(gmMode, 1.f);
+            voices = {};
+            drumVoices = {};
+            for (size_t i = 0; i < gmSelections.size(); ++i) refreshPart(i, rates);
+        }
+        const unsigned bit = 1u << ch;
+        if (enabled) rhythmParts.fetch_or(bit);
+        else rhythmParts.fetch_and(~bit);
+        refreshPart(ch, rates);
+    }
+
     void handle(const juce::uint8* data, int bytes, Rates& rates) noexcept {
-        if (bytes == 6 && data[0] == 0xf0 && data[1] == 0x7e && data[3] == 9
-            && data[4] >= 1 && data[4] <= 3 && data[5] == 0xf7) {
+        if (bytes < 2) return;
+        if (data[0] == 0xf0) {
+            if (data[bytes - 1] != 0xf7 || std::any_of(data + 1, data + bytes - 1,
+                    [](juce::uint8 value) { return value >= 0x80; })) return;
+            bool enabled = true;
+            if (bytes == 11 && data[1] == 0x41 && data[3] == 0x42 && data[4] == 0x12 && data[5] == 0x40) {
+                if (((data[5] + data[6] + data[7] + data[8] + data[9]) & 127) != 0) return;
+                if (data[6] >= 0x10 && data[6] <= 0x1f && data[7] == 0x15 && data[8] <= 2) {
+                    // GS block 0 is channel 10. Blocks 1-9 are channels 1-9.
+                    const auto part = data[6] & 15;
+                    setRhythm(static_cast<size_t>(part == 0 ? 9 : part <= 9 ? part - 1 : part), data[8] != 0, rates);
+                    return;
+                }
+                if (data[6] != 0 || data[7] != 0x7f || data[8] != 0) return;
+            } else if (bytes == 9 && data[1] == 0x43 && (data[2] & 0xf0) == 0x10 && data[3] == 0x4c) {
+                if (data[4] == 8 && data[5] < 16 && data[6] == 7 && data[7] <= 5) {
+                    setRhythm(data[5], data[7] != 0, rates);
+                    return;
+                }
+                if (data[4] != 0 || data[5] != 0 || data[6] != 0x7e || data[7] != 0) return;
+            } else if (bytes == 6 && data[1] == 0x7e && data[3] == 9 && data[4] >= 1 && data[4] <= 3) {
+                enabled = data[4] != 2;
+            } else return;
             reset();
-            const bool enabled = data[4] != 2;
+            rhythmParts.store(defaultRhythm);
             playingGm = enabled;
             rates.s[gmMode] = enabled ? 1.f : 0.f;
             rememberMidiValue(gmMode, rates.s[gmMode]);

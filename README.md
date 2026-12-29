@@ -13,6 +13,10 @@ On Windows, put the complete VST3 bundle in `C:\Program Files\Common Files\VST3`
 
 The plug-in works offline and synthesizes all sounds locally. It needs no sample library, account, or companion process.
 
+## MIDI drum parts
+
+In desktop plug-ins, GM, GM2, GS Reset and XG System On start with drums on channel 10. Roland GS Use for Rhythm Part and Yamaha XG Part Mode messages can switch any of the 16 channels between melody and drums. Each drum channel can use a different kit. A program change selects a sound on that channel and leaves the assignment in place. The host must pass SysEx through to the plug-in. These messages select Harmonic Thread sounds, without emulating a Roland or Yamaha sound set.
+
 ## Ableton Move and Schwung
 
 In Schwung Manager, open **Modules**, choose **Install Custom Module**, and paste the repository URL below.

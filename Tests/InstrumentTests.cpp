@@ -216,6 +216,39 @@ void validateGm(juce::AudioProcessor& instrument) {
     instrument.processBlock(gmFileAudio, gmFile);
     require(kitHashes.find(hash(gmFileAudio)) != kitHashes.end(), "GM System On did not enable the channel-10 kit");
 
+    const auto renderPart = [&](int channel, int note, std::initializer_list<std::vector<uint8>> setup) {
+        instrument.setCurrentProgram(0);
+        instrument.prepareToPlay(renderRate, frames);
+        MidiBuffer events;
+        for (const auto& message : setup)
+            events.addEvent(MidiMessage::createSysExMessage(message.data(), static_cast<int>(message.size())), 0);
+        events.addEvent(MidiMessage::programChange(channel, 16), 0);
+        AudioBuffer<float> result(2, frames);
+        instrument.processBlock(result, events);
+        events.addEvent(MidiMessage::noteOn(channel, note, static_cast<uint8>(110)), 0);
+        instrument.processBlock(result, events);
+        return hash(result);
+    };
+    const std::vector<uint8> gs {0x41, 0x10, 0x42, 0x12, 0x40, 0, 0x7f, 0, 0x41};
+    const auto rhythm = [](int part, int map) {
+        return std::vector<uint8> {0x41, 0x10, 0x42, 0x12, 0x40, static_cast<uint8>(part), 0x15,
+            static_cast<uint8>(map), static_cast<uint8>((128 - 0x40 - part - 0x15 - map) & 127)};
+    };
+    const auto kit = renderPart(10, 36, {{0x7e, 0x7f, 9, 1}});
+    const auto melodic = renderPart(1, 36, {{0x7e, 0x7f, 9, 1}});
+    require(kit != melodic, "GM comparison failed");
+    for (int ch : {1, 9, 10, 11, 16})
+        require(renderPart(ch, 36, {gs, rhythm(0x11, 1), rhythm(0x19, 2), rhythm(0x1a, 1), rhythm(0x1f, 2)}) == kit,
+                "GS multiple rhythm parts lost a drum assignment");
+    auto bad = rhythm(0x11, 1);
+    bad.back() ^= 1;
+    require(renderPart(1, 36, {gs, bad}) == melodic, "Bad GS checksum changed a part");
+    const auto silent = renderPart(10, 90, {gs});
+    require(renderPart(10, 90, {gs, rhythm(0x10, 0)}) != silent, "GS drum off failed");
+    require(renderPart(9, 36, {gs, rhythm(0x19, 2), gs}) == renderPart(9, 36, {gs}), "GS reset retained a drum part");
+    require(renderPart(9, 36, {{0x43, 0x10, 0x4c, 0, 0, 0x7e, 0}, {0x43, 0x10, 0x4c, 8, 8, 7, 4}}) == kit,
+            "XG rhythm assignment failed");
+
     instrument.setCurrentProgram(0);
     auto& target = parameter(instrument, "modDestination");
     target.setValueNotifyingHost(target.convertTo0to1(static_cast<float>(Destination::sub)));

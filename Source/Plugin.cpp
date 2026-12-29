@@ -149,6 +149,7 @@ public:
         snapshot.setProperty("drumKit", juce::JSON::toString(writeKit(copyKit()), true), nullptr);
         juce::StringArray programNumbers;
         for (size_t ch = 0; ch < GmSelection{}.size(); ++ch) programNumbers.add(juce::String(getGmProgram(ch)));
+        snapshot.setProperty("rhythmParts", static_cast<int>(engine.rhythmMask()), nullptr);
         snapshot.setProperty("gmPrograms", programNumbers.joinIntoString(","), nullptr);
         if (auto xml = snapshot.createXml()) copyXmlToBinary(*xml, result);
     }
@@ -158,6 +159,7 @@ public:
             pending.store(-1);
             const auto savedKit = parseKit(juce::JSON::parse(next.getProperty("drumKit").toString()));
             replaceKit(savedKit.value_or(standardKit));
+            engine.setRhythmMask(static_cast<unsigned>(static_cast<int>(next.getProperty("rhythmParts", static_cast<int>(Engine::defaultRhythm)))));
             const auto selections = juce::StringArray::fromTokens(next.getProperty("gmPrograms").toString(), ",", "");
             for (size_t ch = 0; ch < GmSelection{}.size(); ++ch)
                 setGmProgram(ch, selections[static_cast<int>(ch)].getIntValue());
@@ -211,6 +213,7 @@ public:
     DrumPad getPad(size_t note) const { return engine.getPad(note); }
     void setPad(size_t note, DrumPad value) { engine.setPad(note, value); }
     void replaceKit(const DrumKit& kit) { engine.replaceKit(kit); }
+    bool isRhythm(size_t ch) const noexcept { return engine.isRhythm(ch); }
     int getGmProgram(size_t channel) const { return engine.getGmProgram(channel); }
     void setGmProgram(size_t channel, int program) { engine.setGmProgram(channel, program); }
 
@@ -243,6 +246,7 @@ private:
         if (const int i = pending.exchange(-1); i >= 0) applyProgram(i);
     }
     void applyProgram(int i) {
+        engine.setRhythmMask(Engine::defaultRhythm);
         const auto index = static_cast<size_t>(i);
         applySettings(hostProgram(index).values);
         replaceKit(hostProgramKit(index));
@@ -486,7 +490,7 @@ private:
         setupControl(gmToggle, "General MIDI", definitions[gmMode].help, 3);
         gmAttachment = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(
             processor.state, definitions[gmMode].id, gmToggle);
-        setupControl(part, "MIDI channel", "Select the MIDI channel whose program you want to see or change. Channel 10 plays drums in the General MIDI bank.", 4);
+        setupControl(part, "MIDI channel", "Select the MIDI channel whose program you want to see or change. Channel 10 plays drums by default. GS or XG messages can assign other drum channels.", 4);
         for (int i = 1; i <= 16; ++i) part.addItem("Channel " + String(i), i);
         part.setSelectedId(1, dontSendNotification);
         part.onChange = [this] { refreshGmProgram(); };
@@ -572,7 +576,7 @@ private:
         kitList = forDrums;
     }
     void refreshGmProgram() {
-        const bool forDrums = partChannel() == drumChannel;
+        const bool forDrums = processor.isRhythm(partChannel());
         if (forDrums != kitList) fillGmList(forDrums);
         const auto number = processor.getGmProgram(partChannel());
         const auto item = (forDrums && !isFactoryPart(number) ? gmKits[gmKitIndex(number)].programNumber : number) + 1;
